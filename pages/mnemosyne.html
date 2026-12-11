@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mnemosyne | Spotlight Deals</title>
+    <style>
+        :root { --berry: #8a174a; --ink: #27232a; --muted: #69636c; --line: #e9e4e7; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: #fff; font-family: Arial, Helvetica, sans-serif; }
+        a { color: inherit; }
+        button, input { font: inherit; }
+        a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--berry); outline-offset: 4px; }
+        .announcement { padding: 11px 20px; background: var(--berry); color: #fff; text-align: center; font-size: 13px; letter-spacing: 0.3px; }
+        .header { border-bottom: 1px solid var(--line); }
+        .header-main { max-width: 1240px; margin: auto; padding: 24px 28px; display: flex; align-items: center; gap: 38px; }
+        .logo { color: var(--berry); font-family: Georgia, serif; font-size: 32px; letter-spacing: -1.5px; text-decoration: none; }
+        .search { flex: 1; }
+        .search input { width: 100%; padding: 13px 18px; border: 1px solid #bfb8bd; border-radius: 24px; background: #fff; }
+        .persona-switcher-wrap { position: relative; z-index: 10; margin-left: auto; flex-shrink: 0; }
+        .persona-trigger { display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border: 1px solid var(--line); border-radius: 24px; background: #fff; color: var(--ink); font-size: 14px; font-weight: bold; cursor: pointer; }
+        .persona-trigger:hover { border-color: var(--berry); background: #fcf8fa; }
+        .persona-avatar { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: bold; }
+        .persona-chevron { width: 14px; height: 14px; color: var(--muted); transition: transform 0.2s; }
+        .persona-trigger[aria-expanded="true"] .persona-chevron { transform: rotate(180deg); }
+        .persona-dropdown { position: absolute; top: calc(100% + 8px); right: 0; width: 250px; max-width: calc(100vw - 40px); padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 8px 28px rgba(39,35,42,0.14); }
+        .persona-dropdown-label { margin: 0; padding: 6px 8px 10px; color: var(--muted); font-size: 11px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+        .persona-dropdown-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 8px; border: 0; border-radius: 5px; background: #fff; color: var(--ink); text-align: left; cursor: pointer; }
+        .persona-dropdown-item:hover { background: #faf7f9; }
+        .persona-dropdown-item.is-active { background: #f6edf0; }
+        .persona-item-name { display: block; font-size: 14px; font-weight: bold; }
+        .persona-item-region { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+        .persona-item-check { margin-left: auto; width: 16px; height: 16px; flex-shrink: 0; color: var(--berry); opacity: 0; }
+        .persona-dropdown-item.is-active .persona-item-check { opacity: 1; }
+        .nav { display: flex; justify-content: center; gap: 38px; padding: 0 20px 17px; font-size: 14px; }
+        .nav a { text-decoration: none; }
+        .nav a:hover { color: var(--berry); text-decoration: underline; }
+        main { max-width: 1240px; margin: auto; padding: 26px 28px 40px; }
+        .hero { display: grid; grid-template-columns: 1.2fr 1fr; min-height: 285px; background: #f6edf0; }
+        .hero-copy { align-self: center; padding: 34px 42px; }
+        .eyebrow { margin: 0 0 12px; color: var(--berry); font-size: 12px; font-weight: bold; letter-spacing: 1.6px; text-transform: uppercase; }
+        h1 { max-width: 440px; margin: 0 0 14px; font-family: Georgia, serif; font-size: clamp(32px, 4vw, 48px); font-weight: normal; line-height: 1.08; }
+        .hero-copy > p:not(.eyebrow) { margin: 0 0 23px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+        .shop-link { display: inline-block; padding: 12px 24px; border-radius: 3px; background: var(--berry); color: #fff; font-size: 14px; text-decoration: none; }
+        .shop-link:hover { background: #691039; }
+        .hero-product { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 24px; background: #eee5df; }
+        .hero-product img { width: 55%; max-width: 230px; height: 220px; object-fit: contain; mix-blend-mode: multiply; }
+        .hero-product .eyebrow { font-size: 10px; }
+        .hero-product h2 { margin: 0 0 10px; font-family: Georgia, serif; font-size: 25px; font-weight: normal; }
+        .hero-price { margin: 0; color: var(--berry); font-size: 24px; font-weight: bold; }
+        .spotlight { padding-top: 35px; scroll-margin-top: 20px; }
+        .section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+        .section-heading h2 { margin: 0; font-size: 26px; font-weight: normal; }
+        .profile-note { margin: 0; color: var(--berry); font-size: 13px; }
+        .section-description { margin: 0 0 23px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+        .products { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+        .product { min-width: 0; }
+        .product-image { display: flex; align-items: center; justify-content: center; height: 220px; background: #f7f7f7; border: 1px solid #f0edef; }
+        .product-image img { width: 82%; height: 80%; object-fit: contain; mix-blend-mode: multiply; }
+        .deal-badge { display: inline-block; margin-top: 12px; padding: 5px 9px; border-radius: 3px; background: #f6edf0; color: var(--berry); font-size: 11px; font-weight: bold; line-height: 1.3; }
+        .category { margin: 15px 0 7px; color: var(--muted); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+        .product h3 { margin: 0 0 9px; font-size: 16px; font-weight: normal; line-height: 1.4; }
+        .price { margin: 0 0 7px; color: var(--berry); font-size: 20px; font-weight: bold; }
+        .price del { margin-left: 7px; color: var(--muted); font-size: 13px; font-weight: normal; }
+        .product-description { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+        .empty { padding: 32px 0; color: var(--muted); }
+        .skeleton { background: #eee7eb; border-radius: 3px; animation: skeleton-glow 1.4s ease-in-out infinite; }
+        .skeleton-badge { width: 100px; height: 24px; margin-top: 12px; }
+        .skeleton-category { width: 45%; height: 11px; margin: 15px 0 7px; }
+        .skeleton-title { width: 80%; height: 22px; margin-bottom: 9px; }
+        .skeleton-price { width: 55%; height: 23px; margin-bottom: 7px; }
+        .skeleton-description { width: 95%; height: 13px; margin-bottom: 6px; }
+        .loading-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        @keyframes skeleton-glow {
+            50% { background: #f8f2f5; box-shadow: 0 0 12px rgba(138,23,74,0.06); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .skeleton { animation: none; }
+        }
+        @media (max-width: 850px) {
+            .header-main { flex-wrap: wrap; gap: 18px; padding: 20px; }
+            .search { order: 3; flex-basis: 100%; }
+            .hero-copy { padding: 28px; }
+            .hero-product { flex-direction: column; gap: 12px; text-align: center; }
+            .hero-product img { width: 80%; height: 150px; }
+            .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 480px) {
+            .logo { font-size: 27px; }
+            .persona-trigger { font-size: 13px; }
+            .nav { gap: 22px; font-size: 12px; }
+            main { padding: 18px 16px 30px; }
+            .hero { grid-template-columns: 1fr; }
+            .hero-product { flex-direction: row; padding: 18px; text-align: left; }
+            .hero-product img { width: 45%; height: 120px; }
+            .hero-product h2 { font-size: 21px; }
+            .section-heading h2 { font-size: 24px; }
+            .products { gap: 22px 14px; }
+            .product-image { height: 160px; }
+            .price { font-size: 18px; }
+            .price del { display: block; margin: 5px 0 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="announcement">Everyday discoveries. Something special for you.</div>
+    <header class="header">
+        <div class="header-main">
+            <a class="logo" href="mnemosyne.html" aria-label="Mnemosyne home">mnemosyne</a>
+            <div class="search" role="search">
+                <input id="search" type="search" aria-label="Search spotlight deals" placeholder="Search spotlight deals">
+            </div>
+            <div class="persona-switcher-wrap" id="persona-switcher-wrap">
+                <button type="button" class="persona-trigger" id="persona-trigger" aria-label="Switch visitor profile" aria-expanded="false" aria-controls="persona-dropdown">
+                    <span class="persona-avatar" id="persona-trigger-avatar" aria-hidden="true"></span>
+                    <span id="persona-trigger-name"></span>
+                    <svg class="persona-chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/></svg>
+                </button>
+                <div class="persona-dropdown" id="persona-dropdown" hidden>
+                    <p class="persona-dropdown-label">Switch visitor profile</p>
+                    <div id="persona-dropdown-list"></div>
+                </div>
+            </div>
+        </div>
+        <nav class="nav" aria-label="Main navigation">
+            <a href="#spotlight">Spotlight Deals</a>
+            <a href="#todays-find">Today's Find</a>
+            <a href="../index.html">&larr; Back to Demos</a>
+        </nav>
+    </header>
+    <main>
+        <section class="hero" id="todays-find" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow">Little upgrades, lovely prices</p>
+                <h1 id="hero-title">Meet your next everyday favorite.</h1>
+                <p>A brighter home, a smarter setup, a little more you.</p>
+                <a class="shop-link" href="#spotlight">Explore the deals</a>
+            </div>
+            <div class="hero-product">
+                <img src="../files/images/lamp.jpg" alt="Desk lamp">
+                <div>
+                    <p class="eyebrow">Today's spotlight</p>
+                    <h2>A brighter little corner</h2>
+                    <p class="hero-price">$39.99</p>
+                </div>
+            </div>
+        </section>
+        <section class="spotlight" id="spotlight" aria-labelledby="spotlight-title">
+            <div class="section-heading">
+                <h2 id="spotlight-title">Spotlight Deals for You</h2>
+                <p class="profile-note" id="profile-note"></p>
+            </div>
+            <p class="section-description">A few finds to make your day. Switch shopping profiles to explore a different selection.</p>
+            <p class="loading-status" id="loading-status" role="status" hidden>Loading spotlight deals.</p>
+            <div id="spotlight-results" aria-live="polite" aria-atomic="true">
+                <div class="products" id="products"></div>
+                <p class="empty" id="empty" hidden>No spotlight deals match your search. Try another item or category.</p>
+            </div>
+            <noscript><p>Enable JavaScript to see the spotlight deals and switch shopping profiles.</p></noscript>
+        </section>
+    </main>
+    <script>
+        const ITEMS = [
+            { id: 'lamp', name: 'Desk Lamp', category: 'Home & Living', price: 39.99, originalPrice: 49.99, image: 'lamp.jpg', description: 'A little light for your favorite reading corner.' },
+            { id: 'chair', name: 'Office Chair', category: 'Home & Living', price: 249.99, originalPrice: 299.99, image: 'chair.jpg', description: 'Make yourself comfortable, from work to wind-down.' },
+            { id: 'laptop', name: 'Laptop Computer', category: 'Electronics', price: 849.99, originalPrice: 999.99, image: 'laptop.jpg', description: 'Your everyday companion for work and play.' },
+            { id: 'mouse', name: 'Wireless Mouse', category: 'Electronics', price: 22.99, originalPrice: 29.99, image: 'mouse.jpg', description: 'A simple upgrade for a tidier desk.' },
+            { id: 'notebook', name: 'Notebook Set', category: 'Everyday Essentials', price: 11.99, originalPrice: 15.99, image: 'notebook.jpg', description: 'Keep your plans, ideas, and little reminders together.' }
+        ];
+        const PERSONAS = [
+            { id: 'michael', name: 'Michael', region: 'US', regionLabel: 'United States', color: '#1d6eb5', initial: 'M', itemIds: ['lamp', 'chair', 'notebook', 'mouse'] },
+            { id: 'neeraj', name: 'Neeraj', region: 'INDIA', regionLabel: 'India', color: '#16873a', initial: 'N', itemIds: ['laptop', 'mouse', 'chair', 'lamp'] },
+            { id: 'chris', name: 'Chris', region: 'UK', regionLabel: 'United Kingdom', color: '#7c3aed', initial: 'C', itemIds: ['notebook', 'mouse', 'lamp', 'laptop'] }
+        ];
+        let activePersonaId = PERSONAS[0].id;
+        const personaWrap = document.getElementById('persona-switcher-wrap');
+        const personaTrigger = document.getElementById('persona-trigger');
+        const personaDropdown = document.getElementById('persona-dropdown');
+        const personaList = document.getElementById('persona-dropdown-list');
+        const search = document.getElementById('search');
+        const products = document.getElementById('products');
+        const spotlightResults = document.getElementById('spotlight-results');
+        const loadingStatus = document.getElementById('loading-status');
+        const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+        let dealsTimer = null;
+
+        PERSONAS.forEach(function(persona) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'persona-dropdown-item';
+            button.dataset.personaId = persona.id;
+            button.innerHTML = '<span class="persona-avatar" aria-hidden="true"></span>' +
+                '<span><span class="persona-item-name"></span><span class="persona-item-region"></span></span>' +
+                '<svg class="persona-item-check" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>';
+            button.querySelector('.persona-avatar').textContent = persona.initial;
+            button.querySelector('.persona-avatar').style.background = persona.color;
+            button.querySelector('.persona-item-name').textContent = persona.name;
+            button.querySelector('.persona-item-region').textContent = 'Region: ' + persona.regionLabel;
+            button.addEventListener('click', function() {
+                if (activePersonaId !== persona.id) {
+                    activePersonaId = persona.id;
+                    syncPersonaUI();
+                    loadDeals();
+                }
+                closePersonaDropdown();
+                personaTrigger.focus();
+            });
+            personaList.appendChild(button);
+        });
+
+        function getActivePersona() {
+            return PERSONAS.find(function(persona) { return persona.id === activePersonaId; });
+        }
+
+        function syncPersonaUI() {
+            const persona = getActivePersona();
+            const avatar = document.getElementById('persona-trigger-avatar');
+            avatar.textContent = persona.initial;
+            avatar.style.background = persona.color;
+            document.getElementById('persona-trigger-name').textContent = persona.name;
+            personaTrigger.setAttribute('aria-label', 'Switch visitor profile: ' + persona.name + ', ' + persona.regionLabel);
+            personaList.querySelectorAll('[data-persona-id]').forEach(function(button) {
+                const selected = button.dataset.personaId === persona.id;
+                button.classList.toggle('is-active', selected);
+                button.setAttribute('aria-pressed', String(selected));
+            });
+        }
+
+        function closePersonaDropdown() {
+            personaDropdown.hidden = true;
+            personaTrigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function renderDeals() {
+            clearTimeout(dealsTimer);
+            dealsTimer = null;
+            const profile = getActivePersona();
+            const query = search.value.trim().toLowerCase();
+            const selectedItems = profile.itemIds.map(function(id) {
+                return ITEMS.find(function(item) { return item.id === id; });
+            }).filter(function(item) {
+                return (item.name + ' ' + item.category).toLowerCase().includes(query);
+            });
+
+            document.getElementById('profile-note').textContent = 'Selected for ' + profile.name + ' | ' + profile.regionLabel;
+            products.replaceChildren();
+            selectedItems.forEach(function(item) {
+                const card = document.createElement('article');
+                card.className = 'product';
+                card.dataset.itemId = item.id;
+                card.innerHTML = '<div class="product-image"><img loading="lazy"></div><span class="deal-badge">Spotlight Deal</span>' +
+                    '<p class="category"></p><h3></h3><p class="price"><span></span><del></del></p><p class="product-description"></p>';
+                const image = card.querySelector('img');
+                image.src = '../files/images/' + item.image;
+                image.alt = item.name;
+                card.querySelector('.category').textContent = item.category;
+                card.querySelector('h3').textContent = item.name;
+                card.querySelector('.price span').textContent = currency.format(item.price);
+                card.querySelector('del').textContent = currency.format(item.originalPrice);
+                card.querySelector('.product-description').textContent = item.description;
+                products.appendChild(card);
+            });
+            document.getElementById('empty').hidden = selectedItems.length !== 0;
+            loadingStatus.hidden = true;
+            spotlightResults.setAttribute('aria-busy', 'false');
+        }
+
+        function loadDeals() {
+            clearTimeout(dealsTimer);
+            const profile = getActivePersona();
+            document.getElementById('profile-note').textContent = 'Selected for ' + profile.name + ' | ' + profile.regionLabel;
+            spotlightResults.setAttribute('aria-busy', 'true');
+            loadingStatus.hidden = false;
+            document.getElementById('empty').hidden = true;
+            products.replaceChildren();
+            profile.itemIds.forEach(function() {
+                const card = document.createElement('article');
+                card.className = 'product skeleton-card';
+                card.setAttribute('aria-hidden', 'true');
+                card.innerHTML = '<div class="product-image skeleton"></div><div class="skeleton skeleton-badge"></div>' +
+                    '<div class="skeleton skeleton-category"></div><div class="skeleton skeleton-title"></div>' +
+                    '<div class="skeleton skeleton-price"></div><div class="skeleton skeleton-description"></div>';
+                products.appendChild(card);
+            });
+            dealsTimer = setTimeout(renderDeals, 1500);
+        }
+
+        personaTrigger.addEventListener('click', function() {
+            const open = personaDropdown.hidden;
+            personaDropdown.hidden = !open;
+            personaTrigger.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', function(event) {
+            if (!personaWrap.contains(event.target)) closePersonaDropdown();
+        });
+        personaWrap.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && !personaDropdown.hidden) {
+                closePersonaDropdown();
+                personaTrigger.focus();
+            }
+        });
+        personaWrap.addEventListener('focusout', function(event) {
+            if (!personaWrap.contains(event.relatedTarget)) closePersonaDropdown();
+        });
+        search.addEventListener('input', function() {
+            if (dealsTimer === null) renderDeals();
+        });
+        syncPersonaUI();
+        loadDeals();
+    </script>
+</body>
+</html>
